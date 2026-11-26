@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "boundary_object",
+  "project_id": "2d04def1-eff9-4cad-b139-3cc8037c8866"
+}
