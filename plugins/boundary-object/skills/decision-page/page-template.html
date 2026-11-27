@@ -154,6 +154,8 @@ details .in{padding:0 0 12px;display:flex;flex-direction:column;gap:10px;font-si
 .sub{font:400 14px/1.4 var(--body);color:var(--muted)}
 textarea{width:100%;min-height:64px;font:400 16px/1.45 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical}
 label{font:500 12px/1.2 var(--mono);color:var(--muted)}
+/* The hidden attribute must win over any display rule, also when the file is opened outside a hosted page. */
+[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .btn{font:500 14px/1 var(--body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
@@ -197,15 +199,11 @@ th{font:500 12px/1.2 var(--mono);color:var(--muted)}
 #copy-output{display:none}
 @media (max-width:559px){.card{padding:12px}}
 .dec-body,.dec-choose{display:flex;flex-direction:column;gap:12px;min-width:0}
-/* Wide screens: the page uses the width. In each decision the picture sits on the left and stays in view while the reviewer reads the options on the right. Everything that is not a decision keeps a readable line length. */
 .pair{display:flex;flex-direction:column;gap:28px}
 .card>p{max-width:62ch}
 .recwhy{text-wrap:pretty}
 /* The page is wider than its text. The pictures use the full width; the option text keeps a readable line length. */
 .opt-text{max-width:43rem}
-}
-}
-}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 
