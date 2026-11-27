@@ -10,7 +10,7 @@ The skill builds no page when a plan has no open decision, when every decision c
 
 A boundary object is a thing that two groups both use, each in its own way, so that they can work together without first agreeing on everything. The plugin is named after the term because its review page is a boundary object between you and Claude. You use the page to judge the options, and Claude uses it to learn what you chose.
 
-The term comes from sociology. Susan Leigh Star and James Griesemer coined it in 1989, in a study of a natural history museum where collectors, scientists and administrators worked together without agreeing on what the work was for. What let them do that were shared things: specimens, maps and standard forms. Each group read those things its own way, and the things stayed the same for all of them. Star and Griesemer called them [boundary objects](https://en.wikipedia.org/wiki/Boundary_object).
+The term comes from sociology. Susan Leigh Star and James Griesemer [coined it in 1989](https://en.wikipedia.org/wiki/Boundary_object), in a study of a natural history museum where collectors, scientists and administrators worked together without agreeing on what the work was for. What let them do that were shared things: specimens, maps and standard forms. Each group read those things its own way, and the things stayed the same for all of them.
 
 The idea for the plugin comes from Maggie Appleton's essay [Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces](https://maggieappleton.com/planning-agents), which argues for better boundary objects when people plan with agents.
 
