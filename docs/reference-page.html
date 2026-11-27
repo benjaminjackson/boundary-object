@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>boundary-object skill spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one review column. Evidence first, six decision cards, then the spec that rewrites itself from the choices. */
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#566373; --line:#d4dae2;
+  --accent:#2a56c6; --accent-soft:#e6edfb; --mark:#ffe58a; --mark-ink:#3d3000;
+  --ok:#1c7447; --warn:#8f5a00; --unk:#6a7480; --assume:#e3e7ec;
+  --display:"IBM Plex Serif",Georgia,serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141a; --surface:#171f29; --ink:#e5eaf0; --muted:#98a5b4; --line:#2a3644;
+    --accent:#86a8ff; --accent-soft:#1c2a47; --mark:#584800; --mark-ink:#ffe9a3;
+    --ok:#5fc793; --warn:#e2ab4a; --unk:#93a0ae; --assume:#232d39; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#171f29; --ink:#e5eaf0; --muted:#98a5b4; --line:#2a3644;
+  --accent:#86a8ff; --accent-soft:#1c2a47; --mark:#584800; --mark-ink:#ffe9a3;
+  --ok:#5fc793; --warn:#e2ab4a; --unk:#93a0ae; --assume:#232d39; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:28px}
+h1{font:500 30px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:500 22px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 16px/1.3 var(--body);margin:0}
+p{margin:0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:14px}
+.lede{color:var(--muted);max-width:33rem}
+.stack{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:500 12px/1.3 var(--mono);color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+.dot{flex:none}
+.bar .count{min-width:0;font:500 12px/1.2 var(--mono);margin-right:auto;font-variant-numeric:tabular-nums}
+.dot{font:500 12px/1 var(--mono);min-width:30px;height:30px;border-radius:15px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.dot[data-s="decided"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.dot[data-s="deferred"]{border-color:var(--warn);color:var(--warn);border-style:dashed}
+.save{font:400 14px/1.4 var(--body);color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.save[data-m="db"]{border-color:var(--ok)}
+.save[data-m="local"]{border-color:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.find{display:block}
+.find summary{font:600 16px/1.3 var(--body);cursor:pointer}
+.find summary .tag{margin-left:6px;vertical-align:2px}
+.find[open] summary{margin-bottom:12px}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+li{max-width:62ch}
+.tag{font:500 12px/1 var(--mono);padding:4px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;display:inline-block}
+.tag.ran{color:var(--ok)} .tag.docs{color:var(--accent)} .tag.untested{color:var(--warn)} .tag.open,.tag.assumed{color:var(--unk)}
+.tag.decided{color:var(--accent)} .tag.deferred{color:var(--warn);border-style:dashed}
+.dec{scroll-margin-top:64px}
+.dec header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dec .num{font:500 12px/1 var(--mono);color:var(--muted)}
+.dec h3{font:500 22px/1.2 var(--display);text-wrap:wrap}
+.why{color:var(--muted);font-size:14px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.opt[data-on="1"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.pick{all:unset;box-sizing:border-box;display:grid;grid-template-columns:16px 1fr;column-gap:10px;align-items:start;width:100%;padding:12px;cursor:pointer;border-radius:6px}
+.pick .body{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pick:focus-visible,.btn:focus-visible,.dot:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick .lab{font-weight:600}
+.radio{width:16px;height:16px;border-radius:8px;border:2px solid var(--muted);margin-top:4px}
+.opt[data-on="1"] .radio{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
+.rec{background:var(--mark);color:var(--mark-ink);font:500 12px/1 var(--mono);padding:4px 6px;border-radius:3px}
+.pick .sum{color:var(--ink);font-size:14px}
+.opt details{border-top:1px solid var(--line);padding:0 12px}
+.opt summary{cursor:pointer;padding:10px 0;font:500 12px/1.2 var(--mono);color:var(--muted)}
+details .in{padding:0 0 12px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:start}
+.means{border-left:3px solid var(--accent);padding:4px 0 4px 10px}
+.means b{font-weight:600}
+.cons{padding:0 12px 12px 38px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.sub{font:500 12px/1 var(--mono);color:var(--muted)}
+textarea{width:100%;min-height:64px;font:400 16px/1.45 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical}
+label{font:500 12px/1.2 var(--mono);color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 14px/1 var(--body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.meta{font:400 12px/1.4 var(--mono);color:var(--muted)}
+.note{font:400 14px/1.45 var(--body);color:var(--muted);max-width:30rem}
+.recwhy{font-size:14px;color:var(--muted)}
+.about{margin:0;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.about dt{font:500 12px/1.4 var(--mono);color:var(--muted);margin-top:8px}
+.about dt:first-child{margin-top:0}
+.about dd{margin:0;max-width:62ch}
+.rec3{margin:0;display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:1.5fr 1fr 1fr;gap:2px 10px;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.rec3 dt{font:500 12px/1.4 var(--mono);color:var(--muted)}
+.rec3 dd{margin:0;overflow-wrap:anywhere}
+.pre{font:400 12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.dec>details{border-top:1px solid var(--line)}
+.dec>details summary{cursor:pointer;padding:10px 0 0;font:500 12px/1.2 var(--mono);color:var(--muted)}
+.dec>details .in{padding:10px 0 0}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn[aria-pressed="true"]{border-color:var(--warn);color:var(--warn)}
+.alone{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.alone .why{max-width:62ch}
+.spec h3{margin-top:6px}
+.spec p,.spec li{max-width:65ch}
+.dep{background:var(--accent-soft)}
+.dep:not([data-plain]){display:block;padding:6px 8px;border-radius:3px;margin-top:4px}
+.dep[data-a="1"]{background:var(--assume)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:500 12px/1.2 var(--mono);color:var(--muted)}
+@media (max-width:560px){
+  table{min-width:0} thead{display:none}
+  tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  td{display:block;border:0;padding:2px 0}
+  td::before{content:attr(data-l);display:block;font:500 12px/1.4 var(--mono);color:var(--muted)}
+}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.log{font:400 12px/1.5 var(--mono);display:flex;flex-direction:column;gap:6px}
+.log div{border-bottom:1px solid var(--line);padding-bottom:6px;overflow-wrap:anywhere}
+#copyout{display:none}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<main>
+  <header class="stack">
+    <span class="eyebrow">Spec for review · built from three spikes</span>
+    <h1><span class="dep" data-dep="name" data-plain="1"></span> skill for Claude Code</h1>
+    <p class="lede">During planning, the skill builds a disposable interactive page for the decisions that text cannot carry, reads your choices from it when you say so, and records them beside your AskUserQuestion answers. Five decisions below shape the spec. Choose, write in your own answer, or defer with a question. The spec underneath rewrites itself as you go.</p>
+    <dl class="about">
+      <dt>Who it is for</dt><dd>You decide. Claude reads the record and rewrites the spec. A teammate or a later reader gets the decision log.</dd>
+      <dt>Why a page</dt><dd>These decisions rest on spike results and documented limits, which a multiple-choice question cannot carry.</dd>
+      <dt>The way back</dt><dd>Your choices save to this page. Claude reads them when you send a comment or say so in the chat. If you send nothing, nothing happens: Claude waits, and the spec keeps its grey assumptions.</dd>
+    </dl>
+  </header>
+
+  <div class="bar" id="bar" aria-label="Decision progress">
+    <span class="count" id="count">0 of 6 decided</span>
+  </div>
+  <p class="save" id="save" data-m="wait">Connecting to this page's saved decisions.</p>
+
+  <section class="stack" aria-labelledby="h-finds">
+    <h2 id="h-finds">What the spikes found</h2>
+    <div class="finds">
+      <details class="card find">
+        <summary>Hosted page <span class="tag ran">ran</span></summary>
+        <ul>
+          <li>This page is a Claude artifact. Two comments sent from it reached the agent's session and were answered in the thread.</li>
+          <li>The agent can read the page's saved choices with a tool call. Reading is a poll. Only a comment wakes the agent.</li>
+          <li>That was a cloud session outside plan mode. A Claude Code CLI session in plan mode is untested.</li>
+        </ul>
+      </details>
+      <details class="card find">
+        <summary>Blocking gate, localhost <span class="tag ran">ran</span></summary>
+        <ul>
+          <li>A hook on ExitPlanMode held the session until a simulated reviewer approved, then returned the choices. A click took about 30 ms to reach the agent.</li>
+          <li>The agent is frozen while you review, so it cannot do the research a deferral asks for.</li>
+          <li>Hooks time out at 600 s by default and then let the tool call through, unless configured to block.</li>
+        </ul>
+      </details>
+      <details class="card find">
+        <summary>Live stream, localhost <span class="tag ran">ran</span></summary>
+        <ul>
+          <li>A watcher printed each human event within 6 to 16 ms. An agent update reached the page in about 50 ms.</li>
+          <li>Claude armed the watcher with the Monitor tool in a live agent session and a simulated choice interrupted its turn as an event. This was outside plan mode.</li>
+          <li>Reopening a decision appended to the log and kept the earlier choice. 100 comments at once arrived in order.</li>
+          <li>Monitor watches expire after 5 to 30 minutes and need re-arming.</li>
+        </ul>
+      </details>
+      <details class="card find">
+        <summary>Claude Code today <span class="tag docs">docs</span></summary>
+        <ul>
+          <li>A skill can declare hooks in its frontmatter. They register only once the skill is invoked.</li>
+          <li>In plan mode, Bash outside a read-only set needs approval, and subagents stay in plan mode. Spikes that write code are the hard part.</li>
+          <li>Claude Code's published artifacts cannot call localhost. Their documented return path is a copy-as-prompt button, or comments, which the docs say pause in plan mode.</li>
+          <li>There is no frontmatter field for "only in plan mode". The trigger lives in the description.</li>
+        </ul>
+      </details>
+      <details class="card find">
+        <summary>Prior art <span class="tag docs">docs</span></summary>
+        <ul>
+          <li>Plannotator hooks ExitPlanMode and opens a browser review. On recent Claude Code it stopped blocking: the turn ends and the verdict arrives as a message.</li>
+          <li>Chopin's MCP server is request and response. A local agent sees human decisions only by reading the plan again.</li>
+        </ul>
+      </details>
+      <details class="card find">
+        <summary>Not tested <span class="tag untested">untested</span></summary>
+        <ul>
+          <li>Either spike page in a real browser. Both were driven with curl.</li>
+          <li>The hook inside a live Claude Code session, and Monitor while plan mode is active.</li>
+          <li>A hosted page working with a Claude Code CLI session in plan mode. The docs say comments pause there.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="h-dec">
+    <h2 id="h-dec">Decisions</h2>
+    <p class="note">Each option lists what follows if you choose it. Open "What this rests on" for the support behind it: ran means a spike ran it, docs means it was read in documentation, untested means nobody has tried it.</p>
+    <div class="stack" id="decisions"></div>
+    <div class="card">
+      <h3>Asked plainly</h3>
+      <p class="note">A plain preference does not need a page. This one was asked as an ordinary question and logged with the rest.</p>
+      <p id="plain-q"></p>
+      <dl class="rec3" id="plain-rec"></dl>
+    </div>
+    <div class="card">
+      <h3>When you have finished</h3>
+      <p>Mark the decisions settled, then send a comment or tell Claude in the chat. Comments go through the comment tool the app shows around this page. Either way Claude then reads your choices from here.</p>
+      <p class="meta" id="settledmeta"></p>
+      <div class="row"><button class="btn primary" id="settle" type="button">Mark decisions settled</button><button class="btn" id="copy" type="button">Copy decisions as text</button></div>
+      <label for="copyout" id="copylab" hidden>Copy this text into the chat</label>
+      <textarea id="copyout" readonly></textarea>
+    </div>
+    <h2 id="h-alone">Decided without you</h2>
+    <p class="note">Claude made these calls while writing the spec, and nobody asked you. Question one and it comes back as a decision.</p>
+    <dl class="about">
+      <dt>Who built this page</dt><dd>Claude, from three spikes, two essays, an encyclopedia article and your comments.</dd>
+      <dt>Who else it binds</dt><dd>Nobody yet. Teammates who later use the skill will inherit these choices and were not asked.</dd>
+      <dt>Lifespan</dt><dd>Disposable. Delete it once the skill's own files hold these decisions. Keep it only if it ships as the skill's worked example.</dd>
+    </dl>
+    <div class="stack" id="alone"></div>
+    <h2 id="h-dropped">Considered and dropped</h2>
+    <div class="stack" id="dropped"></div>
+  </section>
+
+  <section class="stack spec" aria-labelledby="h-spec">
+    <h2 id="h-spec">The spec</h2>
+    <p class="note">Blue highlight follows your choice. Grey highlight assumes the recommendation until you decide.</p>
+
+    <h3>1. Purpose</h3>
+    <p>Plan mode ends in a wall of Markdown and a yes or no. This skill replaces that, for the plans that deserve it, with one page built for the reviewer: each open decision shown with evidence and consequences, in whatever form makes it quickest to judge. The page is a jig. It is thrown away once the decisions are made. The decision log is kept.</p>
+
+    <h3>2. Rules the skill holds itself to</h3>
+    <ul>
+      <li>Reader attention is the budget. At most five decisions per page. Anything else goes to AskUserQuestion, or the agent decides and logs it as its own.</li>
+      <li>Every element on the page serves a named decision. A diagram, tuner or spike that serves none is cut.</li>
+      <li>Evidence beats prediction. Where an option can be tested cheaply, test it and show the result.</li>
+      <li>No forced answers. Defer with a question is a full move, and the agent answers it on the page.</li>
+      <li>Decisions can be reopened. History is appended, never overwritten.</li>
+      <li>Every decision records who made it, human or agent, and when.</li>
+      <li>The decision record is the fixed core: question, options, choice, who and when. The form of the page may change with every decision. The record may not.</li>
+      <li>The page carries what a decision needs and no more. It does not narrate the agent's reasoning. Each side only has to be able to do its own work on it.</li>
+      <li>A standing answer can be saved, so the skill stops asking it.</li>
+    </ul>
+
+    <h3>Rules about who frames the choice</h3>
+    <p>Whoever builds the page decides which questions reach you and how the options are worded. These rules keep that visible.</p>
+    <ul>
+      <li>A recommendation states its reason and what would change it.</li>
+      <li>The reader can write in an answer the agent did not offer.</li>
+      <li>Calls the agent made alone, and options it dropped, are listed on the page and can be questioned.</li>
+      <li>A decision that binds people who were not asked says so.</li>
+    </ul>
+
+    <h3>3. When it fires</h3>
+    <p><span class="dep" data-dep="trigger"></span></p>
+    <p>It stays out of the way when the plan has no open decision, when every decision is a plain preference a multiple-choice question handles, or when the change is quick to redo.</p>
+
+    <h3>4. Lifecycle</h3>
+    <ol class="steps">
+      <li><b>Check.</b> Apply the trigger test and say in one line why a page is or is not warranted.</li>
+      <li><b>Frame.</b> List the open decisions. Keep up to five for the page. Route the rest. List the calls the agent made alone and the options it dropped.</li>
+      <li><b>Gather evidence.</b> <span class="dep" data-dep="evidence"></span></li>
+      <li><b>Build the jig.</b> Pick one form per decision from the table below and write the review object.</li>
+      <li><b>Serve and watch.</b> <span class="dep" data-dep="surface"></span></li>
+      <li><b>Respond.</b> A choice lets dependent work continue. A deferral gets researched and answered on the page. A reopened decision invalidates work built on the old choice. A written-in answer becomes a new option with its own evidence.</li>
+      <li><b>Finalize.</b> Write the decision log into the plan file, then exit plan mode. <span class="dep" data-dep="approval"></span></li>
+      <li><b>Dispose.</b> Once the plan holds the log, the page has done its job. Delete it, or keep it to share. A form that a second page reuses is promoted to a template.</li>
+    </ol>
+
+    <h3>5. Jig forms</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>The decision is about</th><th>Form</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>How much or how many, across many places</td><td>Comparison report with counts</td><td>Retry strategy over 60 call sites, with judgement calls counted per option. Cost or latency per option.</td></tr>
+        <tr><td>Feel or appearance</td><td>Tuner wired to the running app</td><td>Slider for animation speed and easing</td></tr>
+        <tr><td>Behaviour over time</td><td>State explorer</td><td>Video player states and transitions</td></tr>
+        <tr><td>A visible change</td><td>Before and after board</td><td>Screenshots of every affected screen</td></tr>
+        <tr><td>A term used two ways</td><td>Side-by-side diagram</td><td>Where two meanings of "deep link" collide</td></tr>
+        <tr><td>Structure</td><td>Architecture sketch with the change marked</td><td>Which services a new queue touches</td></tr>
+        <tr><td>None of these</td><td>No jig</td><td>A plain question, as the name of this skill was asked</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>6. Records</h3>
+    <ul>
+      <li>One record, several readings: cards for the reviewer, structured state for the agent, and a log in the plan for whoever comes later.</li>
+      <li>The page's saved state holds one record per decision: status (open, decided or deferred), chosen option, note, who and when.</li>
+      <li>An append-only event list beside it keeps every choice, deferral and reopening, so history survives a change of mind.</li>
+      <li>AskUserQuestion answers are written to the same list by the agent, so there is one record of every decision in the session.</li>
+      <li>At finalize the decisions are copied into the plan file. The plan is the durable record.</li>
+    </ul>
+
+    <h3>7. How decisions reach the agent</h3>
+    <p><span class="dep" data-dep="channel"></span></p>
+    <p>If nothing comes back, the agent waits in plan mode. It does not proceed on its own recommendations.</p>
+
+    <h3>8. Guardrails the spikes showed are needed</h3>
+    <ul>
+      <li>The agent reads a decision again before acting on it, and writes back only against the version it read.</li>
+      <li>Any change after "settled" voids it.</li>
+      <li>The page is private until you share it, and carries no secrets or credentials.</li>
+      <li>Who decided comes from the signed-in viewer, which is firmer attribution than the localhost spikes had.</li>
+      <li>If a save fails, the page says so and offers the choices as text to paste.</li>
+      <li>No spike spends real money without a cap you have agreed, offered with an estimate.</li>
+    </ul>
+
+    <h3>9. Packaging</h3>
+    <p>One skill folder: <code>SKILL.md</code>, a page template, and a worked example of each jig form. No scripts and no hooks in v1. The localhost server, watcher and exit hook from the spikes are kept as an add-on, for jigs that must drive a running app or if the exit check needs enforcing.</p>
+
+    <h3>10. Open risks</h3>
+    <ul>
+      <li>Whether a Claude Code CLI session in plan mode can publish an artifact and receive its comments. The docs suggest comments pause there.</li>
+      <li>Whether that needs a particular plan.</li>
+      <li>Jigs that tune a running app are out of reach until the localhost add-on exists.</li>
+      <li>Subagents stay in plan mode, so spikes that write code may need the skill to leave plan mode for a worktree-only phase.</li>
+      <li>Agents are still poor at choosing a good visual form unprompted. Appleton designed her examples by hand. The form table is the first defence and will need examples.</li>
+    </ul>
+
+    <h3>11. How we will know it works</h3>
+    <ul>
+      <li>It stays silent on plans that do not need it. Test with ten plans, five of each kind.</li>
+      <li>You decide from the page without opening the plan Markdown.</li>
+      <li>No implementation proceeds on a decision that was reopened.</li>
+      <li>A resumed session recovers every decision from the log.</li>
+    </ul>
+
+    <h3>12. First build step</h3>
+    <p>In a real Claude Code CLI session in plan mode, publish a one-decision page, click a choice, send a comment, and see whether the agent receives the comment and can read the choice. If it cannot, fall back to the second option in decision 2.</p>
+
+    <h3>Sources</h3>
+    <ul>
+      <li><a href="https://maggieappleton.com/planning-agents">Maggie Appleton, Planning with Agents</a></li>
+      <li><a href="https://x.com/tldraw/status/2125903741408682051">tldraw on disposable software</a></li>
+      <li><a href="https://githubnext.com/projects/chopin/">GitHub Next, Chopin</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Boundary_object">Wikipedia, Boundary object</a></li>
+      <li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks reference</a></li>
+      <li><a href="https://docs.plannotator.ai/open-source/agents/claude-code">Plannotator with Claude Code</a></li>
+    </ul>
+  </section>
+
+  <section class="stack" aria-labelledby="h-lens">
+    <h2 id="h-lens">Other readings of the same record</h2>
+    <p class="note">The cards above are your reading of the record. These are the other two.</p>
+    <details class="card find"><summary>What Claude reads</summary><pre class="pre" id="lens-agent"></pre></details>
+    <details class="card find"><summary>What a later reader gets</summary><pre class="pre" id="lens-later"></pre></details>
+  </section>
+
+  <section class="stack" aria-labelledby="h-log">
+    <h2 id="h-log">Decision log</h2>
+    <div class="tbl"><table><thead><tr><th>When</th><th>Decision</th><th>What</th><th>Note</th><th>By</th></tr></thead><tbody id="log"></tbody></table></div>
+  </section>
+</main>
+
+<script>
+const D = [
+ {id:'channel', sec:"section 7", recWhy:"It needs nothing installed and still stops an exit with decisions open. Claude would change it if comments do not reach a CLI session in plan mode.", title:'How do decisions travel from the page to the agent?',
+  why:'On a hosted page, clicks save to the page but only a comment wakes the agent. This sets how much you have to do to be heard.',
+  rec:'comment-check', options:[
+   {id:'comment', label:'Send a comment when ready', sum:'Choices save as you click. A comment, or a word in the terminal, tells the agent to read them.',
+    ev:[['ran','Two comments from this page reached the agent in a cloud session.'],['docs','In Claude Code CLI, the docs say comments pause in plan mode and need a Team or Enterprise plan.'],['untested','Not run in a CLI session.']],
+    cons:['Nothing to install or run.','The agent hears nothing until you speak.','Nothing stops it leaving plan mode with decisions open.'],
+    spec:'Choices save to the page as you click. The agent reads them when you send a comment from the page or say so in the terminal. A deferral with a question is sent as a comment so the agent starts on it at once.'},
+   {id:'poll', label:'Agent checks the page as it works', sum:'The agent reads the saved choices between steps. You only click.',
+    ev:[['ran','The agent read this page\'s saved state with a tool call.'],['untested','Whether a CLI session in plan mode has that tool.']],
+    cons:['No comment needed.','Spends a tool call per check, and the agent only notices at its next check.','An idle agent never checks.'],
+    spec:'Choices save to the page as you click. The agent reads the saved state between steps of its own work and before asking you anything.'},
+   {id:'comment-check', label:'Comment, plus a check before exit', sum:'As the first option, and the agent must read the page before leaving plan mode and stay if anything is open.',
+    ev:[['ran','Comment delivery and state reads both worked in this session.'],['untested','The exit check is an instruction in the skill, which an agent can skip. A hook can enforce it later.']],
+    cons:['Still nothing to install.','Open decisions block the exit by instruction, with the hook from the gate spike in reserve.'],
+    spec:'Choices save to the page as you click. The agent reads them when you send a comment from the page or say so in the terminal. Before calling ExitPlanMode it reads the page again. If a decision is open or deferred, it stays in plan mode and says what is outstanding. This check is a skill instruction in v1. The hook from the gate spike can enforce it later.'}]},
+ {id:'surface', sec:"step 5 of section 4", recWhy:"It removes the server from v1. Claude would change it the first time a jig needs your running app.", title:'Where does the page render?',
+  why:'A hosted page is the simpler build. A local page is the only kind that can drive your running app.',
+  rec:'published', options:[
+   {id:'published', label:'Hosted Claude artifact', sum:'The skill publishes the page to claude.ai. No server.',
+    ev:[['ran','This page is one, and its comments reached the agent.'],['docs','A hosted page cannot call localhost, so it cannot drive your running app.'],['untested','Publishing and comment delivery from a CLI session in plan mode.']],
+    cons:['Simplest to build, and shareable from the first day.','No tuners wired to the live app. A tuner has to carry its own copy of what it tunes.','Depends on the first build step: confirm it works from Claude Code CLI in plan mode.'],
+    spec:'The skill publishes the page as a Claude artifact, private to you until you share it. Choices save to the page\'s own storage. There is no local server.'},
+   {id:'hosted-plus', label:'Hosted, with localhost for jigs that need the app', sum:'Hosted by default. A local server only when a jig must drive your running app.',
+    ev:[['ran','The localhost server and watcher worked under curl.'],['untested','Not opened in a real browser.']],
+    cons:['Tuners can touch the live app.','Two code paths to build and keep working.'],
+    spec:'The skill publishes the page as a Claude artifact by default. When a jig must drive your running app, it serves that jig from localhost instead and watches a local log.'},
+   {id:'local', label:'Local page only', sum:'The skill serves every page from localhost.',
+    ev:[['ran','Server, live updates and posting choices all worked under curl.']],
+    cons:['Click-level live channel to the agent.','A server to run and reap, and nobody else can open the page.'],
+    spec:'A bundled script serves the page from localhost and opens it in your browser. The page posts each choice to the server, which appends it to a local log.'}]},
+ {id:'approval', sec:"step 7 of section 4", recWhy:"It uses nothing undocumented and keeps the native prompt. Claude would change it if two approvals prove tiresome in practice.", title:'What does finishing on the page mean?',
+  why:'Plan mode has its own approval prompt, which also sets how edits are approved afterwards.',
+  rec:'settled', options:[
+   {id:'replace', label:'The page approves the plan', sum:'Marking the page settled approves the plan and exits plan mode.',
+    ev:[['docs','Needs a hook that returns allow with an updatedInput whose shape is not documented.'],['ran','The gate spike emitted this output, but no live session consumed it.']],
+    cons:['One approval instead of two.','Brings back a local hook, which the hosted choice was meant to avoid.','You lose the native choice between auto and manual edit approval.'],
+    spec:'Marking the page settled is the plan approval. A hook returns allow and plan mode exits without its own prompt.'},
+   {id:'settled', label:'The page settles decisions, plan mode approves', sum:'The page records "decisions settled". The native prompt remains the only approval.',
+    ev:[['docs','Needs no hook. The native prompt is unchanged.']],
+    cons:['Two steps, the second a single keypress.','Nothing undocumented.','Keeps the native choice of edit approval mode.'],
+    spec:'The page offers "decisions settled", and Claude Code\'s own plan prompt remains the only approval.'}]},
+ {id:'trigger', sec:"section 3", recWhy:"It keeps pages rare enough to be read properly. Claude would change it if the skill stays silent on plans you wish it had caught.", title:'When does the skill fire without being asked?',
+  why:'Too eager and every plan grows a page, which is review fatigue in a nicer font. Too shy and you forget it exists.',
+  rec:'strict', options:[
+   {id:'manual', label:'Only when I invoke it', sum:'You type the slash command.',
+    ev:[['docs','disable-model-invocation in frontmatter does this.']],
+    cons:['No false positives.','You have to notice the moment yourself.'],
+    spec:'Only when you invoke it by name. The agent may suggest it in one line and never starts it.'},
+   {id:'strict', label:'Automatically, on a strict test', sum:'Fires only for a decision that text cannot carry and that is costly to get wrong.',
+    ev:[['docs','No plan-mode-only field exists, so the test lives in the description and the first step.'],['untested','Trigger precision needs an eval set.']],
+    cons:['Most plans get no page.','The first step is a self-check that can end with "no page needed".'],
+    spec:'During planning, when at least one open decision passes both tests. First, text cannot carry it: it has to be seen, felt, or counted across many places, or a term is being used two ways. Second, a wrong choice is costly to reverse. The first step is a self-check that may conclude no page is needed and hand the decisions to AskUserQuestion.'},
+   {id:'liberal', label:'Automatically, for any plan with two or more open decisions', sum:'A page for most non-trivial plans.',
+    ev:[['docs','Appleton reports reviewers tiring by about the eighth multiple-choice question.']],
+    cons:['You see the format often and it improves faster.','Pages for decisions a one-line question would settle.'],
+    spec:'During planning, whenever the plan has two or more open decisions.'}]},
+ {id:'evidence', sec:"step 3 of section 4", recWhy:"Measured options are the reason to build this. Claude would change it if spikes cannot write code from plan mode.", title:'How much may the agent spend on evidence before showing you?',
+  why:'Tested options are the point of the Appleton and tldraw essays. They also cost tokens and collide with plan mode.',
+  rec:'spike', options:[
+   {id:'readonly', label:'Read-only evidence', sum:'Counts, call-site maps and diagrams from the codebase. Nothing is run.',
+    ev:[['docs','Fits plan mode as documented.']],
+    cons:['Cheap and fast.','Options stay predictions, which is the complaint Appleton makes about planning agents.'],
+    spec:'Read the codebase and report counts, affected sites and diagrams. Nothing is built or run.'},
+   {id:'spike', label:'Spike what is testable, with a cap', sum:'Up to three options per decision, built in parallel on worktrees and measured.',
+    ev:[['ran','This session did it: three parallel spikes, about four minutes each.'],['docs','Subagents stay in plan mode, so writing code may need a worktree-only phase outside it.']],
+    cons:['You choose between measured results.','Needs the plan-mode question under Open risks answered.','Anything a spike produces is shown as evidence or cut.'],
+    spec:'Where an option can be tested, build up to three per decision in parallel on separate worktrees and report measured results. Each spike has a time cap. Before a spike spends real money, such as API tokens or a paid third-party service, the skill asks you for a cap and suggests an estimate based on the workload. Claude plan quota does not count as real money. Where it cannot be tested, fall back to read-only evidence and label it as a prediction.'},
+   {id:'ask', label:'Ask before each spike', sum:'The agent proposes a spike and waits.',
+    ev:[['docs','Adds questions, which the skill exists to reduce.']],
+    cons:['Full control of spend.','More interruptions before you see anything.'],
+    spec:'Gather read-only evidence, then propose spikes and wait for your go-ahead on each.'}]},
+ {id:'name', plain:true, sec:"the title", recWhy:"It names what the skill produces, one per session. Claude would change it if you find yourself typing it often.", title:'What is it called?',
+  why:'You were unsure about the plural.',
+  rec:'boundary-object', options:[
+   {id:'boundary-object', label:'boundary-object', sum:'Singular. The skill makes one per planning session.',
+    ev:[], cons:['Names what the page is for.','Long to type.'], spec:'boundary-object'},
+   {id:'boundary-objects', label:'boundary-objects', sum:'Plural, as a category.',
+    ev:[], cons:['Suggests several pages per session, which the five-decision cap argues against.'], spec:'boundary-objects'},
+   {id:'jig', label:'jig', sum:'tldraw\'s word for a disposable tool built to work something out.',
+    ev:[], cons:['Short, and says disposable.','Loses the shared-reference meaning, and a jig need not involve a decision.'], spec:'jig'}]}
+];
+
+const el=(t,a,...c)=>{const n=document.createElement(t);a=a||{};for(const k in a){if(k==='text')n.textContent=a[k];else if(k==='class')n.className=a[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),a[k]);else n.setAttribute(k,a[k]);}for(const x of c.flat(Infinity))if(x!=null)n.append(x);return n;};
+const state={}, refs={}, chain={};
+let db=null, me=null, localLog=[], remoteLog=null;
+D.forEach(d=>state[d.id]={status:'open',option:null,note:''});
+const LS='bo-spec-v1';
+let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved){Object.keys(saved.state||{}).forEach(k=>{if(state[k])state[k]=saved.state[k]});localLog=saved.log||[];}}catch(e){}
+
+const mix=ev=>{const c={};ev.forEach(e=>c[e[0]]=(c[e[0]]||0)+1);return ['ran','docs','untested'].filter(k=>c[k]).map(k=>c[k]+' '+k).join(', ');};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function own(id){const r=refs[id];if(!r.note.value.trim()){r.meta.textContent='Write your answer in the box first.';r.note.focus();return;}commit(id,'decided','other');}
+const ALONE=[
+ {id:'cap', text:'At most five decisions per page.', why:'Appleton reports reviewers tiring by about the eighth question. Five is a guess at a safe margin.'},
+ {id:'storage', text:'Choices live in the page\'s own storage and are copied into the plan at finalize.', why:'It follows from the hosted choice. The plan is the record that lasts.'},
+ {id:'auq', text:'AskUserQuestion answers go into the same log.', why:'One record of every decision is easier to trust than two.'},
+ {id:'nohooks', text:'No scripts and no hooks in v1.', why:'It follows from the hosted choice. The exit check is then only an instruction, which an agent can skip.'},
+ {id:'forms', text:'Six jig forms, picked by the kind of decision.', why:'They come from the examples in the Appleton and tldraw essays. None has been tried on you.'},
+ {id:'dispose', text:'The page is disposable once the plan holds the log.', why:'tldraw\'s point about jigs. You may want to keep pages that explained something well.'}
+];
+const DROPPED=[
+ {id:'drop-hook', text:'A hook that blocks ExitPlanMode until you approve.', why:'It freezes the agent while you read. Kept in reserve to enforce the exit check.'},
+ {id:'drop-watch', text:'A local watcher that streams each click to the agent.', why:'Dropped with the hosted choice, because it needs a local server.'},
+ {id:'drop-mcp', text:'MCP channels to push decisions into the session.', why:'The docs describe them as a research preview that delivers only on the next turn.'},
+ {id:'drop-chopin', text:'A multiplayer plan editor in the manner of Chopin.', why:'You ruled out copying it, and its agent sees decisions only by reading the plan again.'}
+];
+const CARDS=D.filter(d=>!d.plain);
+const who=s=>!s.at?'\u2014':s.by?((s.by===me||s.by==='local')?'you':'a reviewer'):'Claude, on your word';
+function strip(host){const c=el('dd'),b=el('dd'),w=el('dd');host.append(el('dt',{text:'Choice'}),c,el('dt',{text:'By'}),b,el('dt',{text:'When'}),w);return {c,b,w};}
+function fill(t,d,s){t.c.textContent=s.status==='decided'?label(d.id,s.option):s.status==='deferred'?'deferred':'\u2014';t.b.textContent=who(s);t.w.textContent=s.at?new Date(s.at).toLocaleString([], {dateStyle:'short',timeStyle:'short'}):'\u2014';}
+let plainStrip=null;
+const objs={}, arefs={};
+let settled=null;
+function buildAlone(){[[ALONE,'alone'],[DROPPED,'dropped']].forEach(p=>buildList(p[0],p[1]));plainStrip=strip(document.getElementById('plain-rec'));}
+function buildList(list,hostId){
+  const host=document.getElementById(hostId);
+  list.forEach(a=>{
+    const b=el('button',{class:'btn',type:'button','aria-pressed':'false',text:'Question this',onclick:()=>question(a.id)});
+    arefs[a.id]=b;
+    host.append(el('div',{class:'card alone'},el('p',{text:a.text}),el('p',{class:'why',text:a.why}),b));
+  });
+}
+function question(id){
+  const on=!objs[id]; objs[id]=on;
+  const ev={d:'alone:'+id,status:on?'questioned':'unquestioned',option:null,note:'',at:new Date().toISOString(),by:me||null};
+  localLog.push(ev); persistLocal(); paint();
+  if(db)chain['o'+id]=(chain['o'+id]||Promise.resolve()).then(()=>db.doc('objections/'+id).set({on,at:ev.at,by:ev.by})).then(()=>db.collection('events').add(ev)).catch(()=>setSave('local','That did not save to the page. Use Copy decisions and paste it into the chat.'));
+}
+function settle(){
+  if(CARDS.some(d=>state[d.id].status!=='decided'))return;
+  settled=new Date().toISOString();
+  const ev={d:'all',status:'settled',option:null,note:'',at:settled,by:me||null};
+  localLog.push(ev); persistLocal(); paint();
+  if(db)chain.meta=(chain.meta||Promise.resolve()).then(()=>db.doc('meta/settled').set({at:settled,by:me||null})).then(()=>db.collection('events').add(ev)).catch(()=>setSave('local','That did not save to the page. Use Copy decisions and paste it into the chat.'));
+}
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({state,log:localLog,objs,settled}));}catch(e){}}
+function build(){
+  const host=document.getElementById('decisions'), bar=document.getElementById('bar');
+  CARDS.forEach((d,i)=>{
+    const r=refs[d.id]={opts:{}};
+    r.dot=el('button',{class:'dot',type:'button','aria-label':'Go to decision '+(i+1),text:String(i+1),onclick:()=>r.card.scrollIntoView()});
+    bar.append(r.dot);
+    r.pill=el('span',{class:'tag open',text:'open'});
+    r.means=el('p',{class:'means'});
+    r.note=el('textarea',{id:'note-'+d.id,placeholder:'Your own answer, a question to answer first, or a note'});
+    r.stripBox=el('dl',{class:'rec3'}); r.strip=strip(r.stripBox);
+    r.wbox=el('details',{},el('summary',{text:'Write in or defer'}),el('div',{class:'in'},el('label',{for:'note-'+d.id,text:'Your text for Claude'}),r.note,
+      el('div',{class:'row'},
+        el('button',{class:'btn',type:'button',text:'Use this as my answer',onclick:()=>own(d.id)}),
+        el('button',{class:'btn',type:'button',text:'Defer and ask this',onclick:()=>commit(d.id,'deferred',null)}),
+        el('button',{class:'btn',type:'button',text:'Attach as a note',onclick:()=>commit(d.id,state[d.id].status,state[d.id].option)}))));
+    r.rrow=el('div',{class:'row'});
+    r.meta=el('p',{class:'meta'});
+    r.reopen=el('button',{class:'btn',type:'button',text:'Reopen',onclick:()=>commit(d.id,'open',null)});
+    r.prev=el('p',{class:'dep'});
+    r.prevBox=el('details',{},el('summary',{text:'How '+d.sec+' reads now'}),el('div',{class:'in'},r.prev,
+      el('div',{class:'row'},el('button',{class:'btn',type:'button',text:'Show in the spec',onclick:()=>{const t=document.querySelector('.spec [data-dep="'+d.id+'"], h1 [data-dep="'+d.id+'"]');if(t)t.scrollIntoView({block:'center'});}}))));
+    const opts=d.options.map(o=>{
+      const box=el('div',{class:'opt'});
+      const pick=el('button',{class:'pick',type:'button','aria-pressed':'false',onclick:()=>commit(d.id,'decided',o.id)},
+        el('span',{class:'radio'}),
+        el('span',{class:'body'},o.id===d.rec?el('span',{class:'rec',text:'Recommended'}):null,el('span',{class:'lab',text:o.label}),el('span',{class:'sum',text:o.sum})));
+      box.append(pick,el('div',{class:'cons'},el('span',{class:'sub',text:'If you choose this'}),el('ul',{},o.cons.map(c=>el('li',{text:c}))),
+        o.id===d.rec?el('p',{class:'recwhy',text:'Recommended because: '+d.recWhy}):null));
+      if(o.ev.length)box.append(el('details',{},el('summary',{text:'What this rests on: '+mix(o.ev)}),
+        el('div',{class:'in'},el('div',{class:'ev'},o.ev.map(e=>[el('span',{class:'tag '+e[0],text:e[0]}),el('span',{text:e[1]})])))));
+      r.opts[o.id]={box,pick};
+      return box;
+    });
+    r.card=el('article',{class:'card dec',id:'d-'+d.id},
+      el('header',{},el('span',{class:'num',text:'Decision '+(i+1)+' of '+CARDS.length}),r.pill),
+      el('h3',{text:d.title}),
+      el('p',{class:'why',text:d.why}),
+      r.stripBox,
+      el('div',{class:'opts'},opts),
+      r.means,
+      r.prevBox,
+      r.wbox,
+      r.rrow,
+      r.meta);
+    r.rrow.append(r.reopen);
+    host.append(r.card);
+  });
+}
+
+function paint(){
+  let dec=0,def=0;
+  D.forEach(d=>{
+    const s=state[d.id], r=refs[d.id];
+    if(!r){
+      const c=d.options.find(o=>o.id===(s.status==='decided'?s.option:d.rec))||d.options.find(o=>o.id===d.rec);
+      document.querySelectorAll('[data-dep="'+d.id+'"]').forEach(n=>{n.textContent=c.spec;n.dataset.a=s.status==='decided'?'0':'1';});
+      document.getElementById('plain-q').textContent=d.title+' '+(s.status==='decided'?c.label:'Not answered yet. The spec assumes "'+c.label+'".');
+      fill(plainStrip,d,s);
+      return;
+    }
+    if(s.status==='decided')dec++; if(s.status==='deferred')def++;
+    r.dot.dataset.s=s.status;
+    r.pill.className='tag '+s.status; r.pill.textContent=s.status;
+    d.options.forEach(o=>{const on=s.status==='decided'&&s.option===o.id;r.opts[o.id].box.dataset.on=on?'1':'0';r.opts[o.id].pick.setAttribute('aria-pressed',on?'true':'false');});
+    const mine=s.status==='decided'&&s.option==='other';
+    const cur=d.options.find(o=>o.id===(s.status==='decided'&&!mine?s.option:d.rec));
+    r.means.textContent='';
+    if(mine)r.means.append(el('b',{text:'You wrote your own answer. '}),'Claude will rewrite '+d.sec+' from your note. Until then the spec shows "'+cur.label+'".');
+    else if(s.status==='decided')r.means.append(el('b',{text:'Recorded. '}),cap(d.sec)+' now follows this choice.');
+    else if(s.status==='deferred')r.means.append(el('b',{text:'Deferred. '}),'Claude will answer your question here before asking again. The spec assumes "'+cur.label+'" meanwhile.');
+    else r.means.append(el('b',{text:'Undecided. '}),'The spec below assumes "'+cur.label+'".');
+    if(document.activeElement!==r.note&&r.note.value!==(s.note||''))r.note.value=s.note||'';
+    r.rrow.hidden=s.status==='open';
+    r.meta.textContent='';
+    fill(r.strip,d,s);
+    if((s.note||'')!==r.lastNote){if(s.note)r.wbox.open=true;r.lastNote=s.note||'';}
+    document.querySelectorAll('[data-dep="'+d.id+'"]').forEach(n=>{n.textContent=cur.spec;n.dataset.a=(s.status==='decided'&&!mine)?'0':'1';});
+    r.prev.textContent=cur.spec; r.prev.dataset.a=(s.status==='decided'&&!mine)?'0':'1';
+  });
+  document.getElementById('count').textContent=dec+' of '+CARDS.length+(settled?' settled':' decided')+(def?' · '+def+' deferred':'');
+  ALONE.concat(DROPPED).forEach(a=>{const b=arefs[a.id];b.setAttribute('aria-pressed',objs[a.id]?'true':'false');b.textContent=objs[a.id]?'Questioned. Tap to withdraw.':'Question this';});
+  const open=CARDS.length-dec, sb=document.getElementById('settle');
+  sb.disabled=open>0||!!settled;
+  document.getElementById('settledmeta').textContent=settled?('Settled '+new Date(settled).toLocaleString()+'. Any change unsettles it.'):open?(open+' still open or deferred.'):'All '+CARDS.length+' decided.';
+  const log=document.getElementById('log'), items=(remoteLog||localLog).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  log.textContent='';
+  const heads=['When','Decision','What','Note','By'];
+  const row=cells=>el('tr',{},cells.map((c,i)=>el('td',{'data-l':heads[i],text:c||'\u2014'})));
+  if(!items.length)log.append(row(['','','','','']));
+  items.forEach(e=>log.append(row(cells(e))));
+  document.getElementById('lens-agent').textContent=JSON.stringify({decisions:state,questioned:Object.keys(objs).filter(k=>objs[k]),settled},null,1);
+  document.getElementById('lens-later').textContent=summary();
+}
+function label(did,oid){if(oid==='other')return 'your own answer';const d=D.find(x=>x.id===did);const o=d&&d.options.find(x=>x.id===oid);return o?o.label:'';}
+function cells(e){
+  const id=String(e.d||''), k=id.replace('alone:','');
+  const dd=D.find(x=>x.id===id), aa=ALONE.concat(DROPPED).find(x=>x.id===k);
+  const what=e.status==='decided'?'chose '+label(e.d,e.option):e.status==='deferred'?'deferred':e.status==='settled'?'settled':e.status==='questioned'?'questioned':e.status==='unquestioned'?'withdrew question':'reopened';
+  return [e.at?new Date(e.at).toLocaleString([], {dateStyle:'short',timeStyle:'short'}):'', id==='all'?'All decisions':dd?dd.title:aa?aa.text:id, what, e.note||'', who(e)];
+}
+function line(e){
+  const t=String(e.at||'').slice(0,16).replace('T',' ');
+  const what=e.status==='decided'?'chose '+label(e.d,e.option):e.status==='deferred'?'deferred':e.status==='settled'?'settled':e.status==='questioned'?'questioned':e.status==='unquestioned'?'withdrew question':'reopened';
+  return t+'  '+String(e.d)+'  '+what+(e.note?'  "'+e.note+'"':'');
+}
+function setSave(m,t){const s=document.getElementById('save');s.dataset.m=m;s.textContent=t;}
+
+function commit(id,status,option){
+  const note=refs[id].note.value.trim().slice(0,2000);
+  const rec={status,option:option||null,note,at:new Date().toISOString(),by:me||'local'};
+  state[id]=rec;
+  const ev=Object.assign({d:id},rec);
+  localLog.push(ev);
+  const was=settled; settled=null;
+  persistLocal();
+  paint();
+  if(!db)return;
+  if(was)chain.meta=(chain.meta||Promise.resolve()).then(()=>db.doc('meta/settled').set({at:null,by:me||null})).catch(()=>{});
+  chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc('decisions/'+id).set(rec)).then(()=>db.collection('events').add(ev))
+    .then(()=>setSave('db','Saved. Claude can read your decisions from this page.'))
+    .catch(()=>setSave('local','That choice did not save to the page. It is kept in this browser. Use Copy decisions and paste it into the chat.'));
+}
+
+function summary(){
+  const out=['Decisions on the boundary-object skill spec'];
+  D.forEach((d,i)=>{const s=state[d.id];
+    out.push((i+1)+'. '+d.title+' '+(s.status==='decided'?label(d.id,s.option):s.status==='deferred'?'DEFERRED':'UNDECIDED')+(s.note?' | Note: '+s.note:''));});
+  const q=ALONE.concat(DROPPED).filter(a=>objs[a.id]).map(a=>a.text);
+  if(q.length)out.push('Questioned: '+q.join(' | '));
+  out.push(settled?'Settled at '+settled:'Not settled');
+  return out.join('\n');
+}
+document.getElementById('copy').addEventListener('click',()=>{
+  const t=summary(), box=document.getElementById('copyout');
+  const show=()=>{box.value=t;box.style.display='block';document.getElementById('copylab').hidden=false;box.focus();box.select();};
+  try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('copy').textContent='Copied';},show);}catch(e){show();}
+});
+
+build(); buildAlone();
+if(saved){Object.assign(objs,saved.objs||{});settled=typeof saved.settled==='string'?saved.settled:null;}
+document.getElementById('settle').addEventListener('click',settle);
+paint();
+document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.setAttribute('data-l',hs[i]||'')));});
+
+(async()=>{
+  const giveUp=setTimeout(()=>{if(!db)setSave('local','This view is not connected to the page\'s saved data. Choices stay in this browser. Use Copy decisions and paste it into the chat.');},10000);
+  try{
+    if(!window.claude||!window.claude.use)throw 0;
+    const user=await window.claude.use('user');
+    try{me=user?await user.id():null;}catch(e){me=null;}
+    const d=await window.claude.use('db');
+    if(!d)throw 0;
+    db=d;
+    db.collection('decisions').onSnapshot(snap=>{
+      clearTimeout(giveUp);
+      snap.docs.forEach(doc=>{const v=doc.data();if(v&&state[doc.id]){state[doc.id]={status:['open','decided','deferred'].includes(v.status)?v.status:'open',option:typeof v.option==='string'?v.option:null,note:typeof v.note==='string'?v.note:'',at:typeof v.at==='string'?v.at:null,by:typeof v.by==='string'?v.by:null};
+        const dd=D.find(x=>x.id===doc.id);if(state[doc.id].status==='decided'&&state[doc.id].option!=='other'&&!dd.options.some(o=>o.id===state[doc.id].option))state[doc.id].status='open';}});
+      if(!snap.metadata.fromCache)setSave('db','Connected. Your choices save to this page, where Claude can read them.');
+      paint();
+    },()=>setSave('local','Lost the connection to saved decisions. Use Copy decisions and paste it into the chat.'));
+    db.collection('objections').onSnapshot(snap=>{snap.docs.forEach(x=>{const v=x.data();if(v)objs[x.id]=v.on===true;});paint();},()=>{});
+    db.doc('meta/settled').onSnapshot(s=>{const v=s.exists?s.data():null;settled=v&&typeof v.at==='string'?v.at:null;paint();},()=>{});
+    db.collection('events').orderBy('at').limit(200).onSnapshot(snap=>{
+      remoteLog=snap.docs.map(x=>x.data()).filter(Boolean).map(v=>({d:String(v.d||''),status:String(v.status||''),option:typeof v.option==='string'?v.option:null,note:typeof v.note==='string'?v.note:'',at:String(v.at||''),by:typeof v.by==='string'?v.by:null}));
+      paint();
+    },()=>{});
+  }catch(e){clearTimeout(giveUp);setSave('local','This view is not connected to the page\'s saved data. Choices stay in this browser. Use Copy decisions and paste it into the chat.');}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "boundary-object",
+  "owner": {
+    "name": "Benjamin Jackson"
+  },
+  "metadata": {
+    "description": "A Claude Code skill that turns the hard decisions in a plan into one review page."
+  },
+  "plugins": [
+    {
+      "name": "boundary-object",
+      "source": "./plugins/boundary-object",
+      "description": "During planning, builds one review page for the decisions that text cannot carry, reads the reviewer's choices back, and writes the decision log into the plan."
+    }
+  ]
+}
