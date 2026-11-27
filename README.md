@@ -26,7 +26,7 @@ To try it from a local clone, give the path to the clone in place of `benjaminja
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace manifest.
-- `plugins/boundary-object/`: the plugin. The skill is in `skills/boundary-object/`.
+- `plugins/boundary-object/`: the plugin. The skill is named `decision-page` and is in `skills/decision-page/`.
 - `docs/SPEC.md`: the final spec.
 - `docs/PRD.md`: the spec restated as requirements, with numbered acceptance checks.
 - `docs/reference-page.html`: the reference example of a review page.

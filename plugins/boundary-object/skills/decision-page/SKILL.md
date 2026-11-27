@@ -1,9 +1,9 @@
 ---
-name: boundary-object
+name: decision-page
 description: Use in any mode, plan mode or not, whenever you are planning a change or about to write a plan for approval, when at least one open decision passes BOTH tests - (1) text cannot carry it, because it has to be seen, felt, or counted across many places, or because a term is being used two ways; and (2) a wrong choice is costly to reverse. Builds one review page that shows each such decision with evidence and consequences, reads the reviewer's choices back from the page, and writes the decision log into the plan. Do NOT use when the plan has no open decision, when every open decision is a plain preference that a multiple-choice question handles, or when the change is quick to redo. Also use when the user asks for a boundary object, a review page, or a decision page for a plan.
 ---
 
-# boundary-object
+# decision-page
 
 Plan mode ends in a wall of Markdown and a yes or no. For the plans that deserve it, you replace that with one page built for the reviewer: each open decision shown with evidence and consequences, in the form that makes it quickest to judge. The page is a jig. It is thrown away once the decisions are made. The decision log is kept.
 

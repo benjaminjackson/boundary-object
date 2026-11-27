@@ -19,6 +19,7 @@ Plan mode ends in a wall of Markdown and a yes or no. For the plans that deserve
 | 7 | In which mode does the skill run? | Any mode. The page is built and reviewed outside plan mode. Plan mode is entered only once the decisions are settled | Benjamin, in the terminal | 19:04 |
 | 8 | How much does the page show at once? | The simpler page: the decision first, each status once, context and the record in closed rows | Benjamin, in the terminal | 20:10 |
 | 9 | Does the skill save standing answers? | No. The rule is removed from section 6 | Benjamin, in the terminal | 01:09 on 2026-11-27 |
+| 10 | What is the skill called inside the plugin? | `decision-page`. The plugin and the repo keep the name `boundary-object` | Benjamin, in the terminal | 01:24 on 2026-11-27 |
 
 Note attached to decision 5, verbatim: "It should ask for caps before spending real money (not Claude quota, but API tokens or any other paid third-party API) and suggest reasonable estimates based on the workload".
 
