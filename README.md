@@ -2,11 +2,17 @@
 
 Claude Code's plan mode hands you a plan as text and asks for a yes or no, and for most plans that is enough. But some decisions cannot be judged from text: you have to see screens, try an animation, or measure each option across 60 call sites. When one of those is also costly to reverse, a yes to the plan is a guess. So the `decision-page` skill has Claude build one review page first. The page shows only those decisions, each with its evidence and consequences, as screenshots before and after, a slider, or the latency measured for each option. You choose there before Claude writes the plan.
 
-A boundary object is a thing two parties both rely on and use differently. The review page is one: you judge the options on it, and Claude reads your choices from it.
-
 When you have chosen, Claude enters plan mode and writes the plan, which includes a log of your decisions. If you are already in plan mode, Claude asks you to leave it first, because plan mode lets Claude write nothing but the plan file, and building the page is a write. Choosing on the page is not approval: you approve the plan as usual, in plan mode. The page is a hosted artifact, not a file in your project, and Claude changes nothing in your project until you approve the plan. After the plan records your decisions, you can delete the page or keep it to share.
 
 The skill builds no page when a plan has no open decision, when every decision can be judged from text, or when a wrong choice is cheap to reverse. Claude asks any questions it has in the terminal instead.
+
+## What is a boundary object?
+
+The term comes from sociology. Susan Leigh Star and James Griesemer coined it in 1989, in a study of a natural history museum where collectors, scientists and administrators worked together without agreeing on what the work was for. What let them do that were shared things: specimens, maps and standard forms. Each group read those things its own way, and the things stayed the same for all of them. Star and Griesemer called them [boundary objects](https://en.wikipedia.org/wiki/Boundary_object).
+
+The plugin is named after the term because its review page is a boundary object between you and Claude. You use the page to judge the options, and Claude uses it to learn what you chose.
+
+The idea for the plugin comes from Maggie Appleton's essay [Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces](https://maggieappleton.com/planning-agents), which argues for better boundary objects when people plan with agents.
 
 ## Install
 
