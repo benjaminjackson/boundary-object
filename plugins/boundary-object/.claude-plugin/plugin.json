@@ -1,6 +1,6 @@
 {
   "name": "boundary-object",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "During planning, builds one review page for the decisions that text cannot carry, reads the reviewer's choices back, and writes the decision log into the plan.",
   "author": {
     "name": "Benjamin Jackson"
