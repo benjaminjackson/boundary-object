@@ -1,7 +1,7 @@
 {
   "name": "boundary-object",
-  "version": "0.2.2",
-  "description": "During planning, builds one review page for the decisions that text cannot carry, reads the reviewer's choices back, and writes the decision log into the plan.",
+  "version": "0.2.3",
+  "description": "A boundary object is something you and Claude can both look at and each use your own way: a page, a diagram, a prototype. This plugin builds them. Its first skill, decision-page, builds one review page for the decisions in a plan that text cannot carry, reads your choices back, and writes the decision log into the plan.",
   "author": {
     "name": "Benjamin Jackson"
   },
