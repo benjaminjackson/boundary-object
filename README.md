@@ -1,14 +1,12 @@
 # boundary-object
 
-A boundary object is something you and Claude can both look at and each use your own way: a page, a diagram, a prototype. This plugin builds them.
+Claude Code's plan mode hands you a plan as text and asks for a yes or no, and for most plans that is enough. But some decisions cannot be judged from text: you have to see screens, try an animation, or measure each option across 60 call sites. When one of those is also costly to reverse, a yes to the plan is a guess. So the `decision-page` skill has Claude build one review page first. The page shows only those decisions, each with its evidence and consequences, as screenshots before and after, a slider, or the latency measured for each option. You choose there before Claude writes the plan.
 
-Its first skill, `decision-page`, builds a review page for the decisions in a plan that you cannot judge from text.
+A boundary object is a thing two parties both rely on and use differently. The review page is one: you judge the options on it, and Claude reads your choices from it.
 
-When Claude plans a change, in any mode, the skill checks whether any open decision is one that text cannot carry and that is costly to get wrong. If one is, Claude builds a single review page: each decision is shown with its evidence and consequences, in the form that makes it quickest to judge. You decide on the page. Claude reads your choices, and only then enters plan mode to write the plan, with the decision log in it. The page is thrown away. Plan mode's own prompt stays the only approval.
+When you have chosen, Claude enters plan mode and writes the plan, which includes a log of your decisions. If you are already in plan mode, Claude asks you to leave it first, because plan mode lets Claude write nothing but the plan file, and building the page is a write. Choosing on the page is not approval: you approve the plan as usual, in plan mode. The page is a hosted artifact, not a file in your project, and Claude changes nothing in your project until you approve the plan. After the plan records your decisions, you can delete the page or keep it to share.
 
-The page is built outside plan mode. If you are in plan mode when a page is needed, Claude asks you to leave it first, and changes nothing in your project until you approve the plan.
-
-The skill builds no page when a plan has no open decision, when every decision is a plain preference, or when the change is quick to redo. Claude then asks its questions in the terminal.
+The skill builds no page when a plan has no open decision, when every decision can be judged from text, or when a wrong choice is cheap to reverse. Claude asks any questions it has in the terminal instead.
 
 ## Install
 
@@ -19,23 +17,23 @@ claude plugin marketplace add benjaminjackson/boundary-object
 claude plugin install boundary-object@boundary-object
 ```
 
-To try it from a local clone, give the path to the clone in place of `benjaminjackson/boundary-object`.
+To try the plugin from a local clone, use the clone's path in place of `benjaminjackson/boundary-object`.
 
 ## Requirements
 
-- Claude Code with hosted Claude artifacts. The review page is published as a private artifact, and your choices are saved to the page's own storage.
+- Claude Code with hosted Claude artifacts. Claude publishes the review page as a private artifact, and the page saves your choices to its own storage.
 
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace manifest.
-- `plugins/boundary-object/`: the plugin. The skill is named `decision-page` and is in `skills/decision-page/`.
+- `plugins/boundary-object/`: the plugin. The skill, `decision-page`, is in `plugins/boundary-object/skills/decision-page/`.
 - `docs/SPEC.md`: the final spec.
 - `docs/PRD.md`: the spec restated as requirements, with numbered acceptance checks.
-- `docs/reference-page.html`: the reference example of a review page.
+- `docs/reference-page.html`: the reference review page.
 
 ## Status
 
-Version 0.2.3. The v1 build is complete, and `bd list --all` shows its tickets.
+Version 0.2.3. In test runs on Claude Sonnet, Claude started the skill unasked in 15 of 16 runs on plans that needed a page, and did not start it in any of the 10 runs on plans that did not.
 
 ## License
 

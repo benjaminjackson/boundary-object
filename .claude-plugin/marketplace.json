@@ -4,13 +4,13 @@
     "name": "Benjamin Jackson"
   },
   "metadata": {
-    "description": "A boundary object is something you and Claude can both look at and each use your own way: a page, a diagram, a prototype. This plugin builds them. Its first skill turns the hard decisions in a plan into one review page."
+    "description": "A Claude Code plugin with one skill, decision-page. When a plan holds a decision that is costly to reverse and cannot be judged from text, Claude builds one review page for you to choose on."
   },
   "plugins": [
     {
       "name": "boundary-object",
       "source": "./plugins/boundary-object",
-      "description": "A boundary object is something you and Claude can both look at and each use your own way: a page, a diagram, a prototype. This plugin builds them. Its first skill, decision-page, builds one review page for the decisions in a plan that text cannot carry, reads your choices back, and writes the decision log into the plan."
+      "description": "When Claude plans a change and an open decision is costly to reverse and cannot be judged from text, builds one review page that shows each decision with its evidence and consequences, reads your choices back, and writes the decision log into the plan."
     }
   ]
 }
