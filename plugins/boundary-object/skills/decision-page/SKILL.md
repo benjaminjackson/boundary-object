@@ -1,6 +1,6 @@
 ---
 name: decision-page
-description: Use in any mode, plan mode or not, whenever you are planning a change or about to write a plan for approval, when at least one open decision passes BOTH tests - (1) text cannot carry it, because it has to be seen, felt, or counted across many places, or because a term is being used two ways; and (2) a wrong choice is costly to reverse. A decision the user has not made is still open when you have a clear recommendation: the recommendation goes on the page and does not replace the user's choice. Builds one review page that shows each such decision with evidence and consequences, reads the reviewer's choices back from the page, and writes the decision log into the plan. Do NOT use when the plan has no open decision, when every open decision is a plain preference that a multiple-choice question handles, or when the change is quick to redo. Also use when the user asks for a boundary object, a review page, or a decision page for a plan.
+description: Use in any mode, plan mode or not, whenever you are planning a change or about to write a plan for approval, when at least one open decision passes BOTH tests - (1) text cannot carry it, because it has to be seen, felt, or counted across many places, or because a term is being used two ways; and (2) a wrong choice is costly to reverse. A decision the user has not made is still open when you have a clear recommendation: the recommendation goes on the page and does not replace the user's choice. Builds one review page that shows each such decision with evidence and consequences, reads the reviewer's choices back from the page, and writes the decision log into the plan. When the open decisions are about the words of a document (a README, a spec, a policy, a prompt, copy), the boundary object is a Claude doc instead of a page: each proposed change is a suggested edit, and each question is a comment from Claude on the words it is about. Do NOT use when the plan has no open decision, when every open decision is a plain preference that a multiple-choice question handles, or when the change is quick to redo. Also use when the user asks for a boundary object, a review page, or a decision page for a plan.
 ---
 
 # decision-page
@@ -21,14 +21,16 @@ Until the reviewer approves that plan, change nothing in the user's project. The
 
 Apply the trigger test to every open decision in the plan:
 
-1. Text cannot carry it. It has to be seen, felt, or counted across many places, or a term is being used two ways.
+1. Text cannot carry it. It has to be seen, felt, or counted across many places, or a term is being used two ways, or it is a set of changes to the words of a document that the reviewer must read in place to judge.
 2. A wrong choice is costly to reverse.
 
 A page is warranted only if at least one decision passes both. Say the result in one line, with the reason, for example: "No page: both open decisions are plain preferences" or "Page warranted: the retry strategy is a count across 60 call sites and costly to move later."
 
 If no page is warranted, ask any open decisions with AskUserQuestion and stop using this skill.
 
-If a page is warranted and the session is in plan mode, do not build it there. Tell the reviewer in one line, for example: "This plan needs a review page, and I can only build one outside plan mode. Please switch out of plan mode (Shift+Tab) and tell me when you have. I will not change the project until you approve the plan." Then wait. Do not call ExitPlanMode to get out: its prompt is the approval of a plan, and there is no plan yet.
+Then choose the boundary object. If the decisions that pass are about the words of one document, the reviewer judges them best in the document itself, so use a Claude doc and follow "The doc route" below instead of steps 3 to 8. A plan that describes each wording change in prose, or a page that quotes it, makes the reviewer rebuild the text in their head. If only some decisions are about the words, build the page for the others and the doc for the words, and give the reviewer both links.
+
+If a page or a doc is warranted and the session is in plan mode, do not build it there. Tell the reviewer in one line, for example: "This plan needs a review page, and I can only build one outside plan mode. Please switch out of plan mode (Shift+Tab) and tell me when you have. I will not change the project until you approve the plan." Then wait. Do not call ExitPlanMode to get out: its prompt is the approval of a plan, and there is no plan yet.
 
 ### 2. Frame
 
@@ -160,6 +162,23 @@ If a decision is reopened after the log is written, the log is stale. Go back to
 ### 8. Dispose
 
 Once the plan holds the log, the page has done its job. Ask the reviewer whether to delete it or keep it to share. If you find yourself building the same jig form a second time, save it in this skill's folder as a worked example.
+
+## The doc route
+
+Use this route when the decisions are about the words of a document. The doc is the jig: the reviewer reads the text as it will read, and decides each change where it sits. The rules of this skill still hold. Change nothing in the user's project until the reviewer approves the plan, and keep the decision log in the plan.
+
+1. **Load the docs instructions.** Load the docs skill, or call the Claude Docs `guide` tool, before any docs call. Read its guidance on suggestions and comments.
+2. **Put the current text in a doc.** If the text is already in a Claude doc, use that doc. Otherwise create a doc that holds the text as it reads now, as plain content, not as suggestions. Copy it from the file; do not change the file.
+3. **Lay each change as a suggested edit.** One suggestion per change, so the reviewer accepts or rejects each one alone. Quote only the words that change. Where a change needs a reason or evidence, reply on that suggestion with it, in one or two sentences, and with the option you dropped if there was one.
+4. **Ask each question as a comment.** Where you need the reviewer's answer before you can propose words (what a term means, which of two readings is right, whether a section stays), add a comment from Claude on the words it is about, with the question and, if you have one, your recommendation and its reason. Do not guess the words and suggest them instead.
+5. **Hand it over.** Open the doc for the reviewer. Tell them in the terminal: accept or reject each suggested edit on its card, answer each question in its thread, and say in the terminal when they are finished. In the same message, list the calls you made alone and the options you dropped, each with its reason, so the reviewer can question them there. Then wait. Do not start the work.
+6. **Respond.** When the reviewer sends you a comment from the doc, or tells you to read it, read the open suggestions and the comment threads.
+   - A suggestion that is no longer open was accepted or rejected. The doc does not say which, by whom, or when. Read the words: if the new words stand, it was accepted; if the old words stand, it was rejected. Say that this is inferred.
+   - A reply on a suggestion is a question or a deferral. Answer it in that thread. If the answer changes the words, propose a new suggestion and withdraw yours.
+   - An answer to a question is a decision. Turn it into a suggested edit, and leave the reviewer to accept it.
+   - Words the reviewer typed in place of yours are a written-in answer. Treat them as their choice.
+7. **Finalize.** Read the doc again. If any suggestion is open, or any question has no answer, say which and go back to waiting. Otherwise call EnterPlanMode and write the plan. The plan copies the doc's final text into the project file, and holds the decision log in the same table as step 7, one row per suggestion and per question. `When` is the time you read the outcome, `By` is the reviewer, and the `Note` says that the outcome was inferred from the words. Then call ExitPlanMode.
+8. **Dispose.** Once the plan is approved and the text is in the project, ask the reviewer whether to delete the doc or keep it.
 
 ## What every page must have
 
